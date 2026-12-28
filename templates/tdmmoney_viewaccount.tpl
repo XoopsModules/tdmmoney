@@ -29,17 +29,17 @@
         <th width='8%' align='center'><{$smarty.const._MD_TDMMONEY_ACTION}></th>
         <{/if}>
     </tr>
-    <{foreach item=operation from=$operation}>
+    <{foreach item=item_operation from=$operation}>
     <tr class="<{cycle values='odd, even'}>">
-        <td align='left'><{$operation.operation_date}></td>
-        <td align='left'><{$operation.operation_sender}></td>
-        <td align='left'><{$operation.operation_category}></td>
-        <td align='left'><{$operation.operation_description}></td>
-        <td align='center'><{$operation.operation_withdraw}></td>
-        <td align='center'><{$operation.operation_deposit}></td>
-        <td align='right'><{$operation.operation_balance}></td>
+        <td align='left'><{$item_operation.operation_date}></td>
+        <td align='left'><{$item_operation.operation_sender}></td>
+        <td align='left'><{$item_operation.operation_category}></td>
+        <td align='left'><{$item_operation.operation_description}></td>
+        <td align='center'><{$item_operation.operation_withdraw}></td>
+        <td align='center'><{$item_operation.operation_deposit}></td>
+        <td align='right'><{$item_operation.operation_balance}></td>
         <{if $perm_modif != ""}>
-        <td align='center'><{$operation.operation_action}></td>
+        <td align='center'><{$item_operation.operation_action}></td>
         <{/if}>
     </tr>
     <{/foreach}>

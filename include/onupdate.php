@@ -80,15 +80,16 @@ function xoops_module_update_tdmmoney(XoopsModule $module, $previousVersion = nu
     if ($previousVersion < 120) {
         $db  = XoopsDatabaseFactory::getDatabaseConnection();
         $sql = 'ALTER TABLE `' . $db->prefix('tdmmoney_account') . "` CHANGE `account_balance` `account_balance` DECIMAL( 10, 2 ) NOT NULL DEFAULT '0.00' ;";
-        $db->query($sql);
+        $db->queryF($sql);
         $sql = 'ALTER TABLE `' . $db->prefix('tdmmoney_operation') . "` CHANGE `operation_amount` `operation_amount` DECIMAL( 10, 2 ) NOT NULL DEFAULT '0.00' ;";
-        $db->query($sql);
-        $sql = 'ALTER TABLE `' . $db->prefix('tdmmoney_category') . '` DROP `cat_budget` ;';
-        $db->query($sql);
-        $sql = 'ALTER TABLE `' . $db->prefix('tdmmoney_category') . '` DROP `cat_type` ;';
-        $db->query($sql);
-        $sql = 'ALTER TABLE `' . $db->prefix('tdmmoney_category') . '` DROP `cat_interval` ;';
-        $db->query($sql);
+        $db->queryF($sql);
+        foreach (['cat_budget', 'cat_type', 'cat_interval'] as $column) {
+            $table  = $db->prefix('tdmmoney_category');
+            $result = $db->queryF("SHOW COLUMNS FROM `{$table}` LIKE '{$column}'");
+            if ($result && $db->getRowsNum($result) > 0) {
+                $db->queryF("ALTER TABLE `{$table}` DROP `{$column}`");
+            }
+        }
 
         include_once __DIR__ . '/config.php';
         $configurator = new ModuleConfigurator();
@@ -157,11 +158,13 @@ function xoops_module_update_tdmmoney(XoopsModule $module, $previousVersion = nu
         }
 
         //delete .html entries from the tpl table
-        $sql = 'DELETE FROM ' . $xoopsDB->prefix('tplfile') . " WHERE `tpl_module` = '" . $module->getVar('dirname', 'n') . '\' AND `tpl_file` LIKE \'%.html%\'';
-        $xoopsDB->queryF($sql);
+        $sql = 'DELETE FROM ' . $db->prefix('tplfile') . " WHERE `tpl_module` = '" . $module->getVar('dirname', 'n') . '\' AND `tpl_file` LIKE \'%.html%\'';
+        $db->queryF($sql);
 
         /* @var $gpermHandler XoopsGroupPermHandler  */
         $gpermHandler = xoops_getHandler('groupperm');
         return $gpermHandler->deleteByModule($module->getVar('mid'), 'item_read');
     }
+
+    return true;
 }

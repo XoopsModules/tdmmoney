@@ -1,3 +1,10 @@
+<h5>1.2.0 Final  [2026-12-28]</h5>  XOOPS 2.5.11 and 2.7.5, PHP 7.4 and 8.4. The last release of this module
+<hr>
+- the start page works for visitors without rights for an account (mamba)
+- improved the page for sample data (mamba)
+- the update of the module works on newer versions of PHP and MySQL (mamba)
+
+
 <h5>1.2 Beta 1                          [2017-05-24]</h5>
 <hr>
 - removed @version (mamba)

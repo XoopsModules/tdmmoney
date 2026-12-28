@@ -22,7 +22,7 @@ include_once XOOPS_ROOT_PATH . '/header.php';
 // pour les permissions
 $access_account = TdmmoneyUtility::getMygetItemIds('tdmmoney_view', 'TDMMoney');
 $criteria       = new CriteriaCompo();
-$criteria->add(new Criteria('account_id', '(' . implode(',', $access_account) . ')', 'IN'));
+$criteria->add(new Criteria('account_id', '(' . implode(',', $access_account ?: [0]) . ')', 'IN'));
 $criteria->setSort('account_name');
 $criteria->setOrder('ASC');
 $account_arr = $accountHandler->getall($criteria);
