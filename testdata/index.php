@@ -15,13 +15,32 @@
  * @author          Michael Beck (aka Mamba)
  */
 
-include_once __DIR__ . '/../../../mainfile.php';
+require_once dirname(dirname(dirname(__DIR__))) . '/mainfile.php';
 
 if (!isset($moduleDirName)) {
     $moduleDirName = basename(dirname(__DIR__));
 }
 
 $op = \Xmf\Request::getCmd('op', '');
+
+if (in_array($op, ['load'], true)) {
+    // Only for administrators of this module
+    $sampleModule = xoops_getHandler('module')->getByDirname(basename(dirname(__DIR__)));
+    if (!is_object($sampleModule) || !is_object($GLOBALS['xoopsUser']) || !$GLOBALS['xoopsUser']->isAdmin($sampleModule->getVar('mid'))) {
+        redirect_header(XOOPS_URL . '/index.php', 3, _NOPERM);
+    }
+    // Ask first
+    if ('POST' !== \Xmf\Request::getMethod() || !\Xmf\Request::hasVar('ok', 'POST')) {
+        xoops_loadLanguage('admin', $moduleDirName);
+        require_once XOOPS_ROOT_PATH . '/header.php';
+        xoops_confirm(['op' => $op, 'ok' => 1], 'index.php', _AM_TDMMONEY_ADD_SAMPLEDATA, _SUBMIT);
+        require_once XOOPS_ROOT_PATH . '/footer.php';
+        exit();
+    }
+    if (!$GLOBALS['xoopsSecurity']->check()) {
+        redirect_header('../admin/account.php', 3, implode('<br>', $GLOBALS['xoopsSecurity']->getErrors()));
+    }
+}
 
 switch ($op) {
     case 'load':
